@@ -1,0 +1,9 @@
+-r requirements-base.txt
+aiosqlite>=0.20.0,<1.0.0
+fakeredis>=2.26.2,<3.0.0
+pytest>=8.3.4,<9.0.0
+pytest-asyncio>=0.25.0,<1.0.0
+ruff>=0.8.4,<1.0.0
+mypy>=1.14.0,<2.0.0
+types-pyyaml>=6.0.12.20241230
+types-redis>=4.6.0.20241004

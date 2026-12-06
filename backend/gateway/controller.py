@@ -223,7 +223,7 @@ class GatewayController:
                 "profile": prof["data"]["profile"],
                 **dto.model_dump(mode="json"),
             },
-            timeout=300.0,
+            timeout=480.0,
         )
         return ok(data=res["data"], message="Validate workflow started", headers=hdrs)
 

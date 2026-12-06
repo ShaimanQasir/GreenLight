@@ -14,3 +14,9 @@ class FetchRequestDTO(BaseModel):
     json_body: dict[str, Any] | None = None
     bypass_cache: bool = False
     check_robots: bool = True
+
+
+class LLMRelayRequestDTO(BaseModel):
+    url: HttpUrl
+    headers: dict[str, str] = Field(default_factory=dict)
+    json_body: dict[str, Any]

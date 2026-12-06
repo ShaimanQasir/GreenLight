@@ -118,9 +118,9 @@ class ValidationScorersService:
         for attempt in range(2):
             try:
                 if self._http is not None:
-                    resp = await self._http.post(url, json=payload, timeout=180.0)
+                    resp = await self._http.post(url, json=payload, timeout=240.0)
                 else:
-                    async with httpx.AsyncClient(timeout=180.0) as client:
+                    async with httpx.AsyncClient(timeout=240.0) as client:
                         resp = await client.post(url, json=payload)
                 resp.raise_for_status()
                 return resp.json()["data"]

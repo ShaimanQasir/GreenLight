@@ -500,6 +500,10 @@ spec:
                 name: app-config
             - secretRef:
                 name: greenlight-secrets
+          volumeMounts:
+            - name: model-weights
+              mountPath: /app/models
+              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -508,21 +512,26 @@ spec:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 5
+            initialDelaySeconds: 15
             periodSeconds: 15
           readinessProbe:
             httpGet:
               path: /ready
               port: 8000
-            initialDelaySeconds: 3
+            initialDelaySeconds: 10
             periodSeconds: 10
           resources:
             requests:
-              cpu: 100m
-              memory: 192Mi
-            limits:
-              cpu: 500m
+              cpu: 200m
               memory: 512Mi
+            limits:
+              cpu: 4000m
+              memory: 1536Mi
+      volumes:
+        - name: model-weights
+          hostPath:
+            path: /data/greenlight-models
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service

@@ -100,3 +100,37 @@ async def test_m5_fetch_allowlist_robots_cache_and_rate_limit() -> None:
 
     await mock_http.aclose()
     await redis.flushall()
+
+
+@pytest.mark.asyncio
+async def test_m5_llm_relay_restricts_domains_and_forwards_gemini() -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "generativelanguage.googleapis.com"
+        return httpx.Response(
+            200,
+            json={"candidates": [{"content": {"parts": [{"text": '{"score": 4.0}'}]}}]},
+        )
+
+    redis = fake_aioredis.FakeRedis(decode_responses=True)
+    mock_http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    app = build_tools_app(redis_client=redis, http_client=mock_http)
+
+    with TestClient(app) as client:
+        blocked = client.post(
+            "/llm-relay",
+            json={"url": "https://example.com/v1/chat", "json_body": {"hello": "world"}},
+        )
+        assert blocked.status_code == 403
+
+        ok_resp = client.post(
+            "/llm-relay",
+            json={
+                "url": "https://generativelanguage.googleapis.com/v1beta/models/g:generateContent",
+                "json_body": {"contents": []},
+            },
+        )
+        assert ok_resp.status_code == 200
+        assert "candidates" in ok_resp.json()
+
+    await mock_http.aclose()
+    await redis.flushall()

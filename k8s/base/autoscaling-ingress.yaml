@@ -61,6 +61,16 @@ spec:
                 name: gateway
                 port:
                   number: 8000
+    - host: localhost
+      http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: gateway
+                port:
+                  number: 8000
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -71,6 +81,16 @@ spec:
   ingressClassName: nginx
   rules:
     - host: greenlight.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 8080
+    - host: localhost
       http:
         paths:
           - path: /

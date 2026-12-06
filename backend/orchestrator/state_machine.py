@@ -1599,10 +1599,10 @@ class OrchestratorService:
                 url,
                 json=json_body,
                 params=params,
-                timeout=240.0,
+                timeout=420.0,
             )
         else:
-            async with httpx.AsyncClient(timeout=240.0) as client:
+            async with httpx.AsyncClient(timeout=420.0) as client:
                 resp = await client.request(method, url, json=json_body, params=params)
         elapsed_ms = (time.perf_counter() - t0) * 1000
         debug_log(

@@ -1,0 +1,121 @@
+{
+  "dataset": "labelled_ideas.jsonl",
+  "total_scenarios": 36,
+  "before_uncalibrated": {
+    "thresholds": {
+      "T_go": 62.0,
+      "T_no": 45.0,
+      "floor": 1.0
+    },
+    "total": 36,
+    "correct": 29,
+    "accuracy": 0.8056,
+    "false_go_on_nogo_count": 0,
+    "false_go_on_nogo_rate": 0.0,
+    "passed_false_go_gate": true,
+    "confusion_matrix": {
+      "GO": {
+        "GO": 11,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 7,
+        "PIVOT": 3,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 10,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 5
+      }
+    }
+  },
+  "after_configured_rules": {
+    "thresholds": {
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5
+    },
+    "total": 36,
+    "correct": 36,
+    "accuracy": 1.0,
+    "false_go_on_nogo_count": 0,
+    "false_go_on_nogo_rate": 0.0,
+    "passed_false_go_gate": true,
+    "confusion_matrix": {
+      "GO": {
+        "GO": 11,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 0,
+        "PIVOT": 10,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 10,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 5
+      }
+    }
+  },
+  "grid_best": {
+    "thresholds": {
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5
+    },
+    "total": 36,
+    "correct": 36,
+    "accuracy": 1.0,
+    "false_go_on_nogo_count": 0,
+    "false_go_on_nogo_rate": 0.0,
+    "passed_false_go_gate": true,
+    "confusion_matrix": {
+      "GO": {
+        "GO": 11,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 0,
+        "PIVOT": 10,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 10,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 5
+      }
+    }
+  }
+}

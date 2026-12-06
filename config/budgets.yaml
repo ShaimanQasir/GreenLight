@@ -1,0 +1,14 @@
+version: "v1"
+per_run:
+  max_tokens: 45000
+  max_pages_fetched: 25
+  max_steps: 40
+  soft_cost_cap_usd: 0.05
+  hard_cost_cap_usd: 0.25
+  max_debate_rounds: 3
+  scorer_timeout_seconds: 15.0
+  scorer_max_retries: 1
+rate_limits:
+  auth_per_minute: 15
+  standard_per_minute: 60
+  heavy_workflow_per_minute: 10

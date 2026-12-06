@@ -1,0 +1,25 @@
+version: "v1"
+allowed_domains:
+  - hacker-news.firebaseio.com
+  - api.github.com
+  - oauth.reddit.com
+  - www.reddit.com
+  - api.producthunt.com
+  - api.ycombinator.com
+  - raw.githubusercontent.com
+rate_limits:
+  hacker-news.firebaseio.com:
+    requests_per_minute: 120
+  api.github.com:
+    requests_per_minute: 50
+  oauth.reddit.com:
+    requests_per_minute: 60
+  api.producthunt.com:
+    requests_per_minute: 40
+  api.ycombinator.com:
+    requests_per_minute: 30
+  default:
+    requests_per_minute: 30
+user_agent: "GreenlightStudentValidator/1.0 (+https://github.com/cs4032-greenlight)"
+cache_ttl_seconds: 43200
+robots_ttl_seconds: 86400

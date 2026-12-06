@@ -1,0 +1,31 @@
+dimension: differentiation
+version: "differentiation@v1"
+scale: [0, 5]
+anchors:
+  5: "Addresses a verified, named complaint gap that all retrieved competitors explicitly fail to solve."
+  4: "Offers a clear architectural or workflow wedge (e.g., offline-first, 10x cheaper, domain-specific rubric)."
+  3: "Meaningful niche specialization or integration missing in existing incumbents."
+  2: "Minor UX tweaks or cosmetic improvements over existing products."
+  1: "Almost indistinguishable feature set; relies solely on branding."
+  0: "Zero differentiation from retrieved incumbents."
+features: [gap_match_count, complaint_coverage_ratio]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - score: 5
+    input: "IDEA: Deterministic code verdict engine + KB citations. EVIDENCE: [card_d5#c0] Users complain LLM judges hallucinate."
+    expected: { score: 5.0, confidence: 0.9, evidence_ids: ["card_d5#c0"], reason: "Directly solves LLM hallucination gap." }
+  - score: 4
+    input: "IDEA: Privacy-first local Ollama meeting notes. EVIDENCE: [card_d4#c0] Cloud bots banned by policies."
+    expected: { score: 4.0, confidence: 0.85, evidence_ids: ["card_d4#c0"], reason: "Clear local-privacy architectural wedge." }
+  - score: 3
+    input: "IDEA: GitHub PR checklist tuned for student grading. EVIDENCE: [card_d3#c0] Enterprise tools skip rubric mapping."
+    expected: { score: 3.0, confidence: 0.75, evidence_ids: ["card_d3#c0"], reason: "Solid academic workflow wedge." }
+  - score: 2
+    input: "IDEA: Prettier UI over standard Kanban. EVIDENCE: [card_d2#c0] Linear/Trello exist."
+    expected: { score: 2.0, confidence: 0.7, evidence_ids: ["card_d2#c0"], reason: "Cosmetic difference only." }
+  - score: 1
+    input: "IDEA: Another Pomodoro timer with themes. EVIDENCE: [card_d1#c0] Hundreds identical."
+    expected: { score: 1.0, confidence: 0.85, evidence_ids: ["card_d1#c0"], reason: "Branding difference only." }
+  - score: 0
+    input: "IDEA: Exact copy of Hacker News clone. EVIDENCE: [card_d0#c0] Identical clone."
+    expected: { score: 0.0, confidence: 0.95, evidence_ids: ["card_d0#c0"], reason: "No differentiation." }

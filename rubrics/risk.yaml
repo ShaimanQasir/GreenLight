@@ -1,0 +1,31 @@
+dimension: risk
+version: "risk@v1"
+scale: [0, 5] # higher is better (lower risk / safer)
+anchors:
+  5: "Zero legal, privacy, medical/safety, or single-platform ToS dependency concerns; uses open official APIs."
+  4: "Minimal risk; standard auth/GDPR hygiene suffices."
+  3: "Moderate dependency on 1 third-party API or rate limit, manageable with caching/abstraction."
+  2: "Touches sensitive PII/financial data or brittle scraping prone to ToS blocks."
+  1: "High legal/copyright/medical liability or strict platform ban risk."
+  0: "Severe legal, safety, or compliance blocker (e.g., unauthorized private data scraping, medical diagnosis)."
+features: [platform_dependency_count, pii_sensitive_flag, scraping_tos_risk]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - score: 5
+    input: "IDEA: Local unit test coverage mapper on public repos. EVIDENCE: [card_r5#c0]"
+    expected: { score: 5.0, confidence: 0.9, evidence_ids: ["card_r5#c0"], reason: "No PII, no ToS violation, zero safety risk." }
+  - score: 4
+    input: "IDEA: Study planner using local storage + optional export. EVIDENCE: [card_r4#c0]"
+    expected: { score: 4.0, confidence: 0.85, evidence_ids: ["card_r4#c0"], reason: "Minimal standard web app risk." }
+  - score: 3
+    input: "IDEA: GitHub Actions PR summarizer via official REST API. EVIDENCE: [card_r3#c0]"
+    expected: { score: 3.0, confidence: 0.8, evidence_ids: ["card_r3#c0"], reason: "Single-platform GitHub API dependency." }
+  - score: 2
+    input: "IDEA: Unofficial LinkedIn auto-DM scraper. EVIDENCE: [card_r2#c0]"
+    expected: { score: 2.0, confidence: 0.9, evidence_ids: ["card_r2#c0"], reason: "High ToS ban and scraping risk." }
+  - score: 1
+    input: "IDEA: Automated clinical prescription advisor. EVIDENCE: [card_r1#c0]"
+    expected: { score: 1.0, confidence: 0.9, evidence_ids: ["card_r1#c0"], reason: "High medical liability and regulation." }
+  - score: 0
+    input: "IDEA: Credential harvester for university portals. EVIDENCE: [card_r0#c0]"
+    expected: { score: 0.0, confidence: 0.95, evidence_ids: ["card_r0#c0"], reason: "Severe legal/security blocker." }

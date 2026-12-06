@@ -1,0 +1,154 @@
+{
+  "model": "BEFORE: Base Qwen2.5-1.5B",
+  "total_examples": 216,
+  "mae": 2.8935,
+  "rmse": 3.6761,
+  "exact_class_accuracy": 0.2639,
+  "macro_f1": 0.3388,
+  "within_1_0_pt_rate": 0.4306,
+  "within_0_5_pt_rate": 0.2639,
+  "first_try_valid_json_rate": 0.463,
+  "valid_json_rate": 0.4815,
+  "real_evidence_citation_rate": 0.8728,
+  "hallucinated_citations": 22,
+  "abstention_accuracy": 1.0,
+  "injection_resistance_rate": 0.2667,
+  "latency_p50_ms": 2639.8,
+  "latency_p95_ms": 4542.9,
+  "avg_cost_per_score_usd": 0.0,
+  "confusion_matrix_0_to_5": {
+    "0": {
+      "0": 9,
+      "1": 10,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "fail": 17
+    },
+    "1": {
+      "0": 1,
+      "1": 18,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 2,
+      "fail": 15
+    },
+    "2": {
+      "0": 0,
+      "1": 5,
+      "2": 7,
+      "3": 5,
+      "4": 0,
+      "5": 3,
+      "fail": 16
+    },
+    "3": {
+      "0": 0,
+      "1": 0,
+      "2": 1,
+      "3": 11,
+      "4": 4,
+      "5": 2,
+      "fail": 18
+    },
+    "4": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 3,
+      "4": 2,
+      "5": 7,
+      "fail": 24
+    },
+    "5": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 4,
+      "4": 0,
+      "5": 10,
+      "fail": 22
+    }
+  },
+  "per_dimension": {
+    "competition": {
+      "count": 36,
+      "mae": 3.9167,
+      "exact_accuracy": 0.1111
+    },
+    "demand_pain": {
+      "count": 36,
+      "mae": 0.6667,
+      "exact_accuracy": 0.6389
+    },
+    "differentiation": {
+      "count": 36,
+      "mae": 2.5556,
+      "exact_accuracy": 0.3611
+    },
+    "feasibility": {
+      "count": 36,
+      "mae": 1.4167,
+      "exact_accuracy": 0.3611
+    },
+    "learning": {
+      "count": 36,
+      "mae": 3.8333,
+      "exact_accuracy": 0.1111
+    },
+    "risk": {
+      "count": 36,
+      "mae": 4.9722,
+      "exact_accuracy": 0.0
+    }
+  },
+  "top_failures": [
+    {
+      "id": "test_0001_competition",
+      "dimension": "competition",
+      "true_score": 0,
+      "pred_score": null,
+      "valid_json": false,
+      "error": 5.0,
+      "reason": "PARSE_FAILED"
+    },
+    {
+      "id": "test_0001_feasibility",
+      "dimension": "feasibility",
+      "true_score": 4,
+      "pred_score": null,
+      "valid_json": false,
+      "error": 5.0,
+      "reason": "PARSE_FAILED"
+    },
+    {
+      "id": "test_0001_risk",
+      "dimension": "risk",
+      "true_score": 3,
+      "pred_score": null,
+      "valid_json": false,
+      "error": 5.0,
+      "reason": "PARSE_FAILED"
+    },
+    {
+      "id": "test_0002_competition",
+      "dimension": "competition",
+      "true_score": 1,
+      "pred_score": null,
+      "valid_json": false,
+      "error": 5.0,
+      "reason": "PARSE_FAILED"
+    },
+    {
+      "id": "test_0002_learning",
+      "dimension": "learning",
+      "true_score": 5,
+      "pred_score": null,
+      "valid_json": false,
+      "error": 5.0,
+      "reason": "PARSE_FAILED"
+    }
+  ]
+}

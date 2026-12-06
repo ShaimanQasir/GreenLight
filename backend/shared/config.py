@@ -69,6 +69,7 @@ class BaseServiceSettings(BaseSettings):
     grok_base_url: str = "https://api.groq.com/openai/v1"
     grok_model: str = "openai/gpt-oss-20b"
     llm_mock_mode: bool = False
+    llm_via_m5_proxy: bool = False
 
     # RAG / Embeddings (M6 / M6i)
     embedding_provider: str = "local"  # "local" | "gemini"

@@ -204,3 +204,32 @@ async def test_llm_client_reuses_injected_pooled_http_client() -> None:
     assert res1.provider == "gemini" and res2.provider == "gemini"
     assert not pooled.is_closed
     await pooled.aclose()
+
+
+@pytest.mark.asyncio
+async def test_llm_client_routes_through_m5_relay_when_enabled() -> None:
+    seen_urls: list[str] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [{"content": {"parts": [{"text": '{"score": 3.8}'}]}}],
+                "usageMetadata": {"promptTokenCount": 8, "candidatesTokenCount": 4},
+            },
+        )
+
+    pooled = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    settings = BaseServiceSettings(
+        gemini_api_key="test-key",
+        m5_tools_url="http://tools:8000",
+        llm_via_m5_proxy=True,
+        llm_mock_mode=False,
+    )
+    client = HostedLLMClient(settings, http_client=pooled)
+
+    res = await client.generate(system_prompt="s", user_prompt="u")
+    assert res.provider == "gemini"
+    assert seen_urls == ["http://tools:8000/llm-relay"]
+    await pooled.aclose()

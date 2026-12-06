@@ -12,4 +12,4 @@ patches:
         value: "development"
       - op: replace
         path: /data/LLM_MOCK_MODE
-        value: "true"
+        value: "false"

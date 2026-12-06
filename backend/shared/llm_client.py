@@ -6,6 +6,7 @@ import json
 import time
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
@@ -27,6 +28,7 @@ class LLMCallResult:
 
 
 _SAFE_GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+_LLM_RELAY_HOSTS = frozenset({"generativelanguage.googleapis.com", "api.groq.com"})
 
 
 def _clean_json_text(text: str, *, json_mode: bool) -> str:
@@ -58,12 +60,30 @@ class HostedLLMClient:
         json_body: dict[str, Any],
         headers: dict[str, str] | None = None,
     ) -> dict[str, Any]:
+        target_url = url
+        payload_body = json_body
+        req_headers = headers
+        host = (urlparse(url).hostname or "").lower()
+        if self._settings.llm_via_m5_proxy and host in _LLM_RELAY_HOSTS:
+            target_url = f"{self._settings.m5_tools_url.rstrip('/')}/llm-relay"
+            payload_body = {
+                "url": url,
+                "headers": dict(headers or {}),
+                "json_body": json_body,
+            }
+            req_headers = None
+
         if self._http is not None:
-            resp = await self._http.post(url, json=json_body, headers=headers, timeout=25.0)
+            resp = await self._http.post(
+                target_url,
+                json=payload_body,
+                headers=req_headers,
+                timeout=25.0,
+            )
             resp.raise_for_status()
             return resp.json()
         async with httpx.AsyncClient(timeout=25.0) as client:
-            resp = await client.post(url, json=json_body, headers=headers)
+            resp = await client.post(target_url, json=payload_body, headers=req_headers)
             resp.raise_for_status()
             return resp.json()
 
@@ -194,13 +214,14 @@ class HostedLLMClient:
         }
         payload: dict[str, Any] | None = None
         active_model = self._settings.gemini_model
+        headers = {"x-goog-api-key": self._settings.gemini_api_key}
         for idx, model_name in enumerate(models_to_try):
             url = (
                 f"https://generativelanguage.googleapis.com/v1beta/models/"
-                f"{model_name}:generateContent?key={self._settings.gemini_api_key}"
+                f"{model_name}:generateContent"
             )
             try:
-                payload = await self._post_json(url, json_body=body)
+                payload = await self._post_json(url, json_body=body, headers=headers)
                 active_model = model_name
                 break
             except httpx.HTTPStatusError as exc:

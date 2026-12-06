@@ -1,0 +1,9 @@
+{
+  "scenario": "tool_timeout",
+  "source": "hn",
+  "simulated_error": "ReadTimeout: Timed out waiting for upstream",
+  "expected": {
+    "status_code": 200,
+    "error_recorded_for_source": "hn"
+  }
+}

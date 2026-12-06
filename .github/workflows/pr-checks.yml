@@ -12,10 +12,10 @@ jobs:
     name: Backend Lint, Typecheck & Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -44,10 +44,10 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -70,35 +70,45 @@ jobs:
     runs-on: ubuntu-latest
     needs: [backend-lint-type-test, frontend-check]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+
+      - name: Set lowercase container registry owner
+        run: echo "OWNER_LC=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
 
       - name: Validate Docker Compose schema
         run: docker compose config -q
 
       - name: Render & validate Kubernetes manifests (base & dev overlay)
         run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          if ! command -v kubectl >/dev/null 2>&1; then
+            KUBECTL_VER=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
+            curl -fsSL "https://dl.k8s.io/release/${KUBECTL_VER}/bin/linux/amd64/kubectl" -o "$RUNNER_TEMP/bin/kubectl"
+            chmod +x "$RUNNER_TEMP/bin/kubectl"
+          fi
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz -C "$RUNNER_TEMP/bin" kubeconform
           kubectl kustomize k8s/base > /tmp/rendered-base.yaml
           kubectl kustomize k8s/overlays/dev > /tmp/rendered-dev.yaml
-          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz -C /usr/local/bin kubeconform
-          kubeconform -summary -strict -ignore-missing-schemas /tmp/rendered-base.yaml /tmp/rendered-dev.yaml
+          "$RUNNER_TEMP/bin/kubeconform" -summary -strict -ignore-missing-schemas /tmp/rendered-base.yaml /tmp/rendered-dev.yaml
 
       - name: Build sample container images
         run: |
-          docker build -f backend/gateway/Dockerfile -t ghcr.io/${{ github.repository_owner }}/m-gateway:${{ github.sha }} .
-          docker build -f frontend/Dockerfile -t ghcr.io/${{ github.repository_owner }}/frontend:${{ github.sha }} .
+          docker build -f backend/gateway/Dockerfile -t ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }} .
+          docker build -f frontend/Dockerfile -t ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }} .
 
       - name: Trivy vulnerability scan (Gateway)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/m-gateway:${{ github.sha }}
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
 
       - name: Trivy vulnerability scan (Frontend)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/frontend:${{ github.sha }}
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
@@ -124,10 +134,13 @@ jobs:
           - { name: m-verdict, dockerfile: backend/verdict/Dockerfile }
           - { name: frontend, dockerfile: frontend/Dockerfile }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+
+      - name: Set lowercase container registry owner
+        run: echo "OWNER_LC=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -135,7 +148,7 @@ jobs:
 
       - name: Build and push ${{ matrix.image.name }} to GHCR
         run: |
-          IMAGE="ghcr.io/${{ github.repository_owner }}/${{ matrix.image.name }}"
+          IMAGE="ghcr.io/${{ env.OWNER_LC }}/${{ matrix.image.name }}"
           docker build -f "${{ matrix.image.dockerfile }}" -t "${IMAGE}:${{ github.sha }}" -t "${IMAGE}:main" .
           docker push "${IMAGE}:${{ github.sha }}"
           docker push "${IMAGE}:main"

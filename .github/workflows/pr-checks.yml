@@ -1,0 +1,170 @@
+name: PR Checks & GHCR Image Publish
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - dev
+
+jobs:
+  backend-lint-type-test:
+    name: Backend Lint, Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+
+      - name: Lint with Ruff
+        run: ruff check backend eval jobs
+
+      - name: Typecheck with Mypy
+        run: mypy backend eval jobs
+
+      - name: Run unit, integration & M10t dataset test suite
+        run: pytest backend jobs/finetune/tests -v --tb=short
+
+      - name: Run retrieval Recall@5 quality gate
+        run: pytest eval/retrieval -q
+
+  frontend-check:
+    name: Frontend Typecheck, Vitest & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Run frontend unit tests
+        run: npm run test
+
+      - name: Build production bundle
+        run: npm run build
+
+  k8s-and-container-security:
+    name: Manifest Validation & Image Security Scan
+    runs-on: ubuntu-latest
+    needs: [backend-lint-type-test, frontend-check]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set lowercase container registry owner
+        run: echo "OWNER_LC=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - name: Validate Docker Compose schema
+        run: docker compose config -q
+
+      - name: Render & validate Kubernetes manifests (base & dev overlay)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          if ! command -v kubectl >/dev/null 2>&1; then
+            KUBECTL_VER=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
+            curl -fsSL "https://dl.k8s.io/release/${KUBECTL_VER}/bin/linux/amd64/kubectl" -o "$RUNNER_TEMP/bin/kubectl"
+            chmod +x "$RUNNER_TEMP/bin/kubectl"
+          fi
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz -C "$RUNNER_TEMP/bin" kubeconform
+          kubectl kustomize k8s/base > /tmp/rendered-base.yaml
+          kubectl kustomize k8s/overlays/dev > /tmp/rendered-dev.yaml
+          "$RUNNER_TEMP/bin/kubeconform" -summary -strict -ignore-missing-schemas /tmp/rendered-base.yaml /tmp/rendered-dev.yaml
+
+      - name: Build sample container images
+        run: |
+          docker build -f backend/gateway/Dockerfile -t ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }} .
+          docker build -f frontend/Dockerfile -t ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }} .
+
+      - name: Trivy HIGH advisory report (Gateway)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }}
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Trivy CRITICAL vulnerability gate (Gateway)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Trivy HIGH advisory report (Frontend)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }}
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Trivy CRITICAL vulnerability gate (Frontend)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  publish-ghcr-images:
+    name: Build & Push 8 Distinct Images to GHCR
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [k8s-and-container-security]
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - { name: m-gateway, dockerfile: backend/gateway/Dockerfile }
+          - { name: m-data, dockerfile: backend/profile/Dockerfile }
+          - { name: m-orchestrator, dockerfile: backend/orchestrator/Dockerfile }
+          - { name: m-scouts, dockerfile: backend/scouts/Dockerfile }
+          - { name: m-tools, dockerfile: backend/tools/Dockerfile }
+          - { name: m-agents, dockerfile: backend/scorer/Dockerfile }
+          - { name: m-verdict, dockerfile: backend/verdict/Dockerfile }
+          - { name: frontend, dockerfile: frontend/Dockerfile }
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set lowercase container registry owner
+        run: echo "OWNER_LC=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.image.name }} to GHCR
+        run: |
+          IMAGE="ghcr.io/${{ env.OWNER_LC }}/${{ matrix.image.name }}"
+          docker build -f "${{ matrix.image.dockerfile }}" -t "${IMAGE}:${{ github.sha }}" -t "${IMAGE}:main" .
+          docker push "${IMAGE}:${{ github.sha }}"
+          docker push "${IMAGE}:main"

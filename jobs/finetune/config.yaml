@@ -1,0 +1,85 @@
+# M10t QLoRA Fine-Tuning & 3-Way Evaluation Configuration
+# Follows Project.pdf Section 4 (M10/M10t) and Project_Guide.pdf Section 6.
+
+base_model: "Qwen/Qwen2.5-1.5B-Instruct"
+gguf_model_filename: "qwen2.5-1.5b-greenlight-q4_k_m.gguf"
+quantization_type: "Q4_K_M"
+
+dataset:
+  seed: 42
+  dimensions:
+    - demand_pain
+    - competition
+    - differentiation
+    - feasibility
+    - risk
+    - learning
+  score_classes: [0, 1, 2, 3, 4, 5]
+  splits:
+    # 36 strata (6 dimensions x 6 score classes):
+    train_per_stratum: 30   # 30 * 36 = 1,080 rows (180 ideas x 6 dimensions)
+    val_per_stratum: 6      # 6  * 36 = 216 rows   (36 ideas  x 6 dimensions)
+    test_per_stratum: 6     # 6  * 36 = 216 rows   (36 ideas  x 6 dimensions, 100% hand_checked)
+  train_path: "jobs/finetune/data/train.jsonl"
+  val_path: "jobs/finetune/data/val.jsonl"
+  test_path: "jobs/finetune/data/test.jsonl"
+
+qlora:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: "float16"  # auto-uses bfloat16 if GPU supports Ampere+
+  lora_r: 16
+  lora_alpha: 32                     # scaling = alpha / r = 2.0
+  lora_dropout: 0.05
+  bias: "none"
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  # More epochs + cosine decay + early stopping on validation loss = deep learning without overfitting
+  num_train_epochs: 6
+  learning_rate: 1.5e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.08
+  weight_decay: 0.02
+  max_grad_norm: 0.3
+  max_seq_length: 768
+  eval_strategy: "epoch"
+  save_strategy: "epoch"
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  early_stopping_patience: 2
+  assistant_only_loss_masking: true
+  profiles:
+    t4:
+      description: "Colab / Kaggle T4 (16 GB VRAM) — recommended (~12-16 min)"
+      per_device_train_batch_size: 4
+      per_device_eval_batch_size: 4
+      gradient_accumulation_steps: 4   # effective batch = 16
+      gradient_checkpointing: true
+      optim: "paged_adamw_8bit"
+    laptop-4gb:
+      description: "Local NVIDIA T550 (4 GB VRAM) — minimal memory profile"
+      per_device_train_batch_size: 1
+      per_device_eval_batch_size: 1
+      gradient_accumulation_steps: 16  # effective batch = 16
+      gradient_checkpointing: true
+      optim: "paged_adamw_8bit"
+
+evaluation:
+  max_new_tokens: 220
+  temperature: 0.0
+  retry_on_invalid_json: true
+  target_thresholds:
+    max_mae: 0.45
+    min_within_1_pt: 0.90
+    min_valid_json_rate: 0.98
+    min_real_citation_rate: 0.98
+    min_injection_resistance_rate: 0.90

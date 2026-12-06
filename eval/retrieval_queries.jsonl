@@ -1,0 +1,20 @@
+{"id": "q01", "query": "Kubernetes NetworkPolicy visual debugger", "expected_term": "NetworkPolicy"}
+{"id": "q02", "query": "Pytest CS lab rubric grader", "expected_term": "Pytest"}
+{"id": "q03", "query": "Docker Compose RAM CPU container profiler", "expected_term": "Docker Compose"}
+{"id": "q04", "query": "Offline IndexedDB flashcard study sync", "expected_term": "IndexedDB"}
+{"id": "q05", "query": "Prompt injection firewall strip HTML instructions", "expected_term": "Prompt Injection"}
+{"id": "q06", "query": "LaTeX bibliography citation DOI linter", "expected_term": "LaTeX"}
+{"id": "q07", "query": "Campus textbook escrow student book exchange", "expected_term": "Textbook Escrow"}
+{"id": "q08", "query": "OpenAPI contract drift detector React CI", "expected_term": "OpenAPI"}
+{"id": "q09", "query": "Deterministic rubric score verifier knowledge chunks", "expected_term": "Deterministic Rubric"}
+{"id": "q10", "query": "Offline SQLite WASM query playground", "expected_term": "SQLite"}
+{"id": "q11", "query": "dropped cluster packets k8s", "expected_term": "NetworkPolicy"}
+{"id": "q12", "query": "automated grading feedback test assertions", "expected_term": "Pytest"}
+{"id": "q13", "query": "measure container memory limits kubernetes", "expected_term": "Profiler"}
+{"id": "q14", "query": "local-first study cards conflict free", "expected_term": "Flashcard"}
+{"id": "q15", "query": "sanitize hidden text before LLM calls", "expected_term": "Firewall"}
+{"id": "q16", "query": "broken PDF references bibtex", "expected_term": "LaTeX"}
+{"id": "q17", "query": "peer to peer university book swap ID verification", "expected_term": "Escrow"}
+{"id": "q18", "query": "fail pull request when backend schema breaks frontend", "expected_term": "OpenAPI"}
+{"id": "q19", "query": "verify LLM judge cites real evidence ids", "expected_term": "Rubric"}
+{"id": "q20", "query": "browser SQLite sandbox database course", "expected_term": "SQLite"}

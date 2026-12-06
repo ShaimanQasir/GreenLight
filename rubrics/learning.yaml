@@ -1,0 +1,31 @@
+dimension: learning
+version: "learning@v1"
+scale: [0, 5]
+anchors:
+  5: "Directly builds high-signal portfolio/technical skills the builder wants (e.g., RAG, K8s, React, CI/CD) with demonstrable artifact."
+  4: "Strong engineering depth and clear portfolio storytelling across 2+ target skills."
+  3: "Moderate learning value; exercises existing stack with one modest new concept."
+  2: "Mostly repetitive CRUD boilerplate with minimal architectural depth."
+  1: "Trivial wrapper teaching almost no transferable engineering skill."
+  0: "Zero learning or CV value (copy-paste template)."
+features: [target_skill_growth_count, portfolio_artifact_strength]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - score: 5
+    input: "PROFILE: wants AI systems + K8s. IDEA: Multi-agent RAG evaluator deployed on K8s. EVIDENCE: [card_l5#c0]"
+    expected: { score: 5.0, confidence: 0.9, evidence_ids: ["card_l5#c0"], reason: "High-signal distributed systems & AI ops portfolio artifact." }
+  - score: 4
+    input: "PROFILE: wants React + FastAPI. IDEA: Full-stack real-time SSE profiler. EVIDENCE: [card_l4#c0]"
+    expected: { score: 4.0, confidence: 0.85, evidence_ids: ["card_l4#c0"], reason: "Strong full-stack engineering showcase." }
+  - score: 3
+    input: "PROFILE: React dev. IDEA: Markdown notes web app with Postgres. EVIDENCE: [card_l3#c0]"
+    expected: { score: 3.0, confidence: 0.8, evidence_ids: ["card_l3#c0"], reason: "Solid practice, modest novelty." }
+  - score: 2
+    input: "IDEA: Simple CRUD inventory form. EVIDENCE: [card_l2#c0]"
+    expected: { score: 2.0, confidence: 0.85, evidence_ids: ["card_l2#c0"], reason: "Standard boilerplate CRUD." }
+  - score: 1
+    input: "IDEA: Static landing page generator prompt. EVIDENCE: [card_l1#c0]"
+    expected: { score: 1.0, confidence: 0.85, evidence_ids: ["card_l1#c0"], reason: "Minimal engineering learning." }
+  - score: 0
+    input: "IDEA: Unmodified clone of starter repo. EVIDENCE: [card_l0#c0]"
+    expected: { score: 0.0, confidence: 0.95, evidence_ids: ["card_l0#c0"], reason: "No learning value." }

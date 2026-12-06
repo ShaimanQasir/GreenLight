@@ -1,0 +1,90 @@
+{
+  "splits": {
+    "train": {
+      "total_rows": 1080,
+      "unique_ideas": 180,
+      "unique_cards": 1053,
+      "per_stratum_exact": 30,
+      "per_score_class": {
+        "0": 180,
+        "1": 180,
+        "2": 180,
+        "3": 180,
+        "4": 180,
+        "5": 180
+      },
+      "per_dimension": {
+        "competition": 180,
+        "demand_pain": 180,
+        "differentiation": 180,
+        "feasibility": 180,
+        "learning": 180,
+        "risk": 180
+      },
+      "abstain_rows": 17,
+      "prompt_injection_rows": 60,
+      "hand_checked_rows": 0
+    },
+    "val": {
+      "total_rows": 216,
+      "unique_ideas": 36,
+      "unique_cards": 218,
+      "per_stratum_exact": 6,
+      "per_score_class": {
+        "0": 36,
+        "1": 36,
+        "2": 36,
+        "3": 36,
+        "4": 36,
+        "5": 36
+      },
+      "per_dimension": {
+        "competition": 36,
+        "demand_pain": 36,
+        "differentiation": 36,
+        "feasibility": 36,
+        "learning": 36,
+        "risk": 36
+      },
+      "abstain_rows": 3,
+      "prompt_injection_rows": 6,
+      "hand_checked_rows": 0
+    },
+    "test": {
+      "total_rows": 216,
+      "unique_ideas": 36,
+      "unique_cards": 225,
+      "per_stratum_exact": 6,
+      "per_score_class": {
+        "0": 36,
+        "1": 36,
+        "2": 36,
+        "3": 36,
+        "4": 36,
+        "5": 36
+      },
+      "per_dimension": {
+        "competition": 36,
+        "demand_pain": 36,
+        "differentiation": 36,
+        "feasibility": 36,
+        "learning": 36,
+        "risk": 36
+      },
+      "abstain_rows": 4,
+      "prompt_injection_rows": 30,
+      "hand_checked_rows": 216
+    }
+  },
+  "leakage_checks": {
+    "train_val_idea_overlap": 0,
+    "train_test_idea_overlap": 0,
+    "val_test_idea_overlap": 0,
+    "train_val_card_overlap": 0,
+    "train_test_card_overlap": 0,
+    "val_test_card_overlap": 0,
+    "excluded_eval_titles_count": 8
+  },
+  "passed": true,
+  "kb_source_used": "docker_postgres"
+}

@@ -1,0 +1,31 @@
+dimension: demand_pain
+version: "demand_pain@v1"
+scale: [0, 5]
+anchors:
+  5: "Five or more independent recent sources on 2+ platforms show the exact same recurring, urgent problem with strong upward growth."
+  4: "Four+ sources on 2+ platforms clearly show painful workaround threads or repeated user complaints."
+  3: "Two or three independent sources confirm the problem exists, though growth or urgency is moderate."
+  2: "Mentions exist across 1–2 niche threads, mostly mild annoyance rather than acute pain."
+  1: "A single weak, outdated, or anecdotal mention without corroboration."
+  0: "No evidence of the problem in retrieved sources."
+features: [n_sources, n_platforms, complaint_count, trend_growth]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - score: 5
+    input: "IDEA: Automated flaky test triage for CI. EVIDENCE: [card_a1#c0] HN thread (180 comments on CI flakes), [card_b2#c1] GitHub issue upvotes, [card_c3#c0] Reddit r/devops growth."
+    expected: { score: 5.0, confidence: 0.9, evidence_ids: ["card_a1#c0", "card_b2#c1", "card_c3#c0"], reason: "Strong recurring complaint across HN, GitHub, and Reddit." }
+  - score: 4
+    input: "IDEA: Offline LaTeX citation checker. EVIDENCE: [card_d1#c0] Reddit r/GradSchool pain, [card_d2#c1] GitHub feature request."
+    expected: { score: 4.0, confidence: 0.8, evidence_ids: ["card_d1#c0", "card_d2#c1"], reason: "Clear multi-platform workaround complaints." }
+  - score: 3
+    input: "IDEA: Campus lab equipment booking. EVIDENCE: [card_e1#c0] Two student forum threads."
+    expected: { score: 3.0, confidence: 0.7, evidence_ids: ["card_e1#c0"], reason: "Confirmed pain but limited growth signal." }
+  - score: 2
+    input: "IDEA: Markdown slide exporter. EVIDENCE: [card_f1#c0] Mild preference post."
+    expected: { score: 2.0, confidence: 0.65, evidence_ids: ["card_f1#c0"], reason: "Nice-to-have annoyance rather than urgent pain." }
+  - score: 1
+    input: "IDEA: Custom terminal font previewer. EVIDENCE: [card_g1#c0] One 2021 blog comment."
+    expected: { score: 1.0, confidence: 0.6, evidence_ids: ["card_g1#c0"], reason: "Single weak old mention." }
+  - score: 0
+    input: "IDEA: Holographic toaster timer. EVIDENCE: []"
+    expected: { score: 0.0, confidence: 0.0, evidence_ids: [], reason: "No evidence retrieved." }

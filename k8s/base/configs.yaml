@@ -1,0 +1,121 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: idea-validator
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+  JWT_ALGORITHM: "HS256"
+  JWT_ACCESS_EXPIRE_MINUTES: "15"
+  JWT_REFRESH_EXPIRE_DAYS: "7"
+  REDIS_URL: "redis://redis:6379/0"
+  M2_PROFILE_URL: "http://profile:8000"
+  M3_ORCHESTRATOR_URL: "http://orchestrator:8000"
+  M4_SCOUTS_URL: "http://scouts:8000"
+  M5_TOOLS_URL: "http://tools:8000"
+  M6_RAG_URL: "http://rag:8000"
+  M7_ANALYST_URL: "http://analyst:8000"
+  M8_IDEATION_URL: "http://ideation:8000"
+  M9_VALIDATORS_URL: "http://validators:8000"
+  M10_SCORER_URL: "http://scorer:8000"
+  M11_VERDICT_URL: "http://verdict:8000"
+  M12_CRITIC_URL: "http://critic:8000"
+  M13_AGENTOPS_URL: "http://agentops:8000"
+  GEMINI_MODEL: "gemini-3.5-flash-lite"
+  GROK_BASE_URL: "https://api.groq.com/openai/v1"
+  GROK_MODEL: "openai/gpt-oss-20b"
+  LOCAL_GGUF_MODEL_PATH: ""
+  LLM_MOCK_MODE: "true"
+  EMBEDDING_PROVIDER: "local"
+  EMBEDDING_MODEL: "bge-small-compat-384"
+  DEBUG: "false"
+  CORS_ORIGINS: "http://greenlight.local,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://localhost:8080,http://127.0.0.1:8080"
+  CONFIG_DIR: "/app/config"
+  RUBRICS_DIR: "/app/rubrics"
+  TRACES_DIR: "/app/traces"
+  REDDIT_USER_AGENT: "GreenlightStudentValidator/1.0"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ui-runtime-config
+  namespace: idea-validator
+data:
+  API_BASE_URL: "/api"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: verdict-config
+  namespace: idea-validator
+data:
+  verdict_rules.yaml: |
+    version: "v1"
+    rubric_bundle_version: "r1"
+    thresholds:
+      T_go: 70.0
+      T_no: 50.0
+      floor: 1.5
+      min_confidence: 0.50
+      floor_dimensions:
+        - demand_pain
+        - competition
+        - differentiation
+        - feasibility
+        - risk
+    gates:
+      min_sources: 3
+      min_platforms: 2
+      duplicate_differentiation_override: 3.0
+      team_hours_efficiency: 1.0
+    challenge:
+      penalty_per_objection: 0.5
+      max_penalty_per_dimension: 1.0
+      confidence_penalty: 0.1
+    sensitivity:
+      weight_delta_pct: 0.20
+      least_confident_score_delta: 1.0
+    goal_weight_presets:
+      version: "w1"
+      startup:
+        demand_pain: 25
+        competition: 20
+        differentiation: 20
+        feasibility: 15
+        risk: 15
+        learning: 5
+      portfolio:
+        demand_pain: 15
+        competition: 15
+        differentiation: 15
+        feasibility: 25
+        risk: 10
+        learning: 20
+      course_project:
+        demand_pain: 10
+        competition: 10
+        differentiation: 15
+        feasibility: 35
+        risk: 10
+        learning: 20
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: greenlight-secrets
+  namespace: idea-validator
+type: Opaque
+stringData:
+  # Replace via SealedSecrets / `kubectl create secret` before non-dev rollout.
+  JWT_SECRET_KEY: "replace-with-32-byte-prod-jwt-secret"
+  DATABASE_URL: "postgresql+asyncpg://greenlight:greenlight_dev@postgres:5432/greenlight"
+  POSTGRES_USER: "greenlight"
+  POSTGRES_PASSWORD: "greenlight_dev"
+  POSTGRES_DB: "greenlight"
+  GEMINI_API_KEY: ""
+  GROK_API_KEY: ""
+  GITHUB_TOKEN: ""
+  REDDIT_CLIENT_ID: ""
+  REDDIT_CLIENT_SECRET: ""
+  PRODUCTHUNT_TOKEN: ""

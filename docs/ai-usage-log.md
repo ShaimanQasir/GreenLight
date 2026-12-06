@@ -1,6 +1,6 @@
 # AI Usage Log, Work Division & Engineering Verification
 
-This document tracks AI tool usage, verification gates, and the 2-member work split across Greenlight (`M1`–`M14`), matching Git branches, Pull Requests (`PR #1`–`#16`), and GitHub Actions / Jenkins CI evidence.
+This document tracks AI tool usage, verification checkpoints, and the 2-member work division across Greenlight (`M1`–`M14`), aligned with the actual Git branches, Pull Requests (`PR #1`–`#16`), and GitHub Actions / Jenkins CI runs merged through `dev` into `main`.
 
 ## Module Ownership & Honest Work Division (Equal 6 / 6 Slice Split)
 
@@ -17,8 +17,9 @@ This document tracks AI tool usage, verification gates, and the 2-member work sp
 | `feat/m10t-qlora-finetuning` (`PR #9`) | `M10t` Leak-free `1,080/216/216` dataset, 6-epoch QLoRA -> `Q4_K_M` GGUF & 216-item 3-way benchmark | **Member 1** (`Shaiman Qasir`, `24I-3074`) | `8` commits · Reviewed by `@i243108-boop` | `pytest jobs/finetune/tests -v`, `eval_before_after.md` |
 | `feat/ui-obsidian-frontend` (`PR #10`) | Cosmic Obsidian React 19 UI (`/dashboard`, `/validate`, `/discover`, `/ops`, `/compare`, `/profile`) | **Member 1** (`Shaiman Qasir`, `24I-3074`) | `13` commits · Reviewed by `@i243108-boop` | `npm run lint && npm run test && npm run build` |
 | `ci/m14-docker-ci-k8s` (`PR #11`) | `M14` 8-service Compose stack, GitHub Actions CI/Trivy/GHCR, Jenkinsfile & K8s Calico NetPol | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `7` commits · Reviewed by `@ShaimanQasir` | `kubeconform` (`60/60`), Minikube Calico pods/NetPol, GHA CI |
-| `docs/architecture-decisions-and-logs` (`PR #12`) | Reference specs (`Project.pdf`, `Project_Guide.pdf`), `DDR-01`–`05` & AI/contribution log | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `3` commits · Merged in `#12` / `#13` (`5fa4f96`) | Markdown links & rubric alignment |
-| `ci/jenkins-safe-secrets-and-sync` (`PR #16`) | `M14` Jenkins secret preservation + intentional conflict resolution + `main` protection | **Member 1** (`Shaiman Qasir`, `24I-3074`) | Conflict resolved in PR against `dev` | `Jenkinsfile` green/failing runs + GHA CI |
+| `docs/architecture-decisions-and-logs` (`PR #12`) | Reference specs (`Project.pdf`, `Project_Guide.pdf`), `DDR-01`–`05` & AI/contribution log | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `3` commits · Merged via `PR #12` & `PR #13` into `main` | Markdown link & content verification |
+| `dev` integration (`PR #13`–`#15`) | Full `M1`–`M14` release integration, non-mock GGUF + M5 LLM relay, dual K8s verification & log sync | **Team Release** (`Shaiman Qasir` & `Sohaib Akhlaq`) | Merged `dev -> main` (`5fa4f96`, `a22f81a`) & `PR #15` (`dev`) | All GHA CI checks + live Minikube & Docker Desktop K8s E2E |
+| `ci/jenkins-safe-secrets-and-sync` (`PR #16`) | `M14` Jenkins secret preservation + intentional conflict resolution + `main` protection | **Member 1** (`Shaiman Qasir`, `24I-3074`) | Resolved `CONFLICT (content)` against `dev` (`PR #15`) | `Jenkinsfile` green/failing runs + GHA CI |
 
 ---
 

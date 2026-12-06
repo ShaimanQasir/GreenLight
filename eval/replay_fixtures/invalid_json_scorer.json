@@ -1,0 +1,20 @@
+{
+  "scenario": "invalid_json_scorer",
+  "dimension": "demand_pain",
+  "idea_text": "Fast builder CLI",
+  "force_local_raw_response": "NOT JSON {broken",
+  "evidence": [
+    {
+      "evidence_id": "card_1#c0",
+      "card_id": "card_1",
+      "quote": "Slow build times and noisy CI retries frustrate maintainers.",
+      "source": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=1",
+      "retrieved_at": "2026-11-10"
+    }
+  ],
+  "expected": {
+    "fallback_used": true,
+    "abstained": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "scenario": "empty_source",
+  "dimension": "demand_pain",
+  "idea_text": "Fast builder CLI",
+  "evidence": [],
+  "expected": {
+    "abstained": true,
+    "score": 0.0,
+    "confidence": 0.0
+  }
+}

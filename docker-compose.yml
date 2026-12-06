@@ -1,0 +1,351 @@
+x-common-env: &common-env
+  APP_ENV: ${APP_ENV:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DEBUG: ${DEBUG:-false}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-local-env-32-bytes-minimum}
+  JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+  JWT_ACCESS_EXPIRE_MINUTES: ${JWT_ACCESS_EXPIRE_MINUTES:-15}
+  JWT_REFRESH_EXPIRE_DAYS: ${JWT_REFRESH_EXPIRE_DAYS:-7}
+  DATABASE_URL: postgresql+asyncpg://greenlight:greenlight_dev@postgres:5432/greenlight
+  REDIS_URL: redis://redis:6379/0
+  M2_PROFILE_URL: http://profile:8000
+  M3_ORCHESTRATOR_URL: http://orchestrator:8000
+  M4_SCOUTS_URL: http://scouts:8000
+  M5_TOOLS_URL: http://tools:8000
+  M6_RAG_URL: http://rag:8000
+  M7_ANALYST_URL: http://analyst:8000
+  M8_IDEATION_URL: http://ideation:8000
+  M9_VALIDATORS_URL: http://validators:8000
+  M10_SCORER_URL: http://scorer:8000
+  M11_VERDICT_URL: http://verdict:8000
+  M12_CRITIC_URL: http://critic:8000
+  M13_AGENTOPS_URL: http://agentops:8000
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  GROK_API_KEY: ${GROK_API_KEY:-}
+  GROK_BASE_URL: ${GROK_BASE_URL:-https://api.groq.com/openai/v1}
+  GROK_MODEL: ${GROK_MODEL:-openai/gpt-oss-20b}
+  LOCAL_GGUF_MODEL_PATH: ${LOCAL_GGUF_MODEL_PATH:-/app/models/qwen2.5-1.5b-greenlight-q4_k_m.gguf}
+  LLM_MOCK_MODE: ${LLM_MOCK_MODE:-true}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-small-compat-384}
+  CONFIG_DIR: /app/config
+  RUBRICS_DIR: /app/rubrics
+  TRACES_DIR: /app/traces
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+  REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
+  REDDIT_USER_AGENT: ${REDDIT_USER_AGENT:-GreenlightStudentValidator/1.0}
+  PRODUCTHUNT_TOKEN: ${PRODUCTHUNT_TOKEN:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173}
+  SCHEDULER_INTERVAL_SECONDS: ${SCHEDULER_INTERVAL_SECONDS:-21600}
+
+x-py-healthcheck: &py-healthcheck
+  test:
+    [
+      "CMD",
+      "python",
+      "-c",
+      "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+    ]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 10s
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: greenlight
+      POSTGRES_PASSWORD: greenlight_dev
+      POSTGRES_DB: greenlight
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U greenlight -d greenlight"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Data Plane image (`m-data`) built ONCE and shared cleanly across migrations, seeding, M2, M6, M7, M13
+  db-migrate:
+    image: ghcr.io/greenlight/m-data:v1.0.0
+    build:
+      context: .
+      dockerfile: backend/profile/Dockerfile
+    command:
+      [
+        "sh",
+        "-c",
+        "alembic -c backend/profile/alembic.ini upgrade head && python -m backend.profile.seed_cli",
+      ]
+    environment:
+      <<: *common-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  rag-seed:
+    image: ghcr.io/greenlight/m-data:v1.0.0
+    pull_policy: never
+    command: ["python", "-m", "backend.rag.ingest_cli", "--mode", "seed", "--count", "1500"]
+    environment:
+      <<: *common-env
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  profile:
+    image: ghcr.io/greenlight/m-data:v1.0.0
+    pull_policy: never
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m2-profile
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  rag:
+    image: ghcr.io/greenlight/m-data:v1.0.0
+    pull_policy: never
+    command: ["uvicorn", "backend.rag.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m6-rag
+    depends_on:
+      rag-seed:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  analyst:
+    image: ghcr.io/greenlight/m-data:v1.0.0
+    pull_policy: never
+    command: ["uvicorn", "backend.analyst.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m7-analyst
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  agentops:
+    image: ghcr.io/greenlight/m-data:v1.0.0
+    pull_policy: never
+    command: ["uvicorn", "backend.agentops.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m13-agentops
+    volumes:
+      - traces_data:/app/traces
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+    healthcheck: *py-healthcheck
+
+  # Deterministic Rules Engine (`m-verdict`)
+  verdict:
+    image: ghcr.io/greenlight/m-verdict:v1.0.0
+    build:
+      context: .
+      dockerfile: backend/verdict/Dockerfile
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m11-verdict
+    healthcheck: *py-healthcheck
+
+  # Security Egress Firewall (`m-tools`) & Scouts (`m-scouts`)
+  tools:
+    image: ghcr.io/greenlight/m-tools:v1.0.0
+    build:
+      context: .
+      dockerfile: backend/tools/Dockerfile
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m5-tools
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  scouts:
+    image: ghcr.io/greenlight/m-scouts:v1.0.0
+    build:
+      context: .
+      dockerfile: backend/scouts/Dockerfile
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m4-scouts
+    depends_on:
+      tools:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  # Reasoning & Guardrail Agents (`m-agents`) built ONCE and shared across M8, M9, M10, M12
+  scorer:
+    image: ghcr.io/greenlight/m-agents:v1.0.0
+    build:
+      context: .
+      dockerfile: backend/scorer/Dockerfile
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m10-scorer
+    volumes:
+      - ./models:/app/models:ro
+    healthcheck: *py-healthcheck
+
+  validators:
+    image: ghcr.io/greenlight/m-agents:v1.0.0
+    pull_policy: never
+    command: ["uvicorn", "backend.validators.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m9-validators
+    depends_on:
+      scorer:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  ideation:
+    image: ghcr.io/greenlight/m-agents:v1.0.0
+    pull_policy: never
+    command: ["uvicorn", "backend.ideation.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m8-ideation
+    depends_on:
+      scorer:
+        condition: service_healthy
+      rag:
+        condition: service_healthy
+      analyst:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  critic:
+    image: ghcr.io/greenlight/m-agents:v1.0.0
+    pull_policy: never
+    command: ["uvicorn", "backend.critic.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m12-critic
+    depends_on:
+      scorer:
+        condition: service_healthy
+      rag:
+        condition: service_healthy
+      tools:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  # Supervisor & Public API Boundary
+  orchestrator:
+    image: ghcr.io/greenlight/m-orchestrator:v1.0.0
+    build:
+      context: .
+      dockerfile: backend/orchestrator/Dockerfile
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m3-orchestrator
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      rag:
+        condition: service_healthy
+      verdict:
+        condition: service_healthy
+      validators:
+        condition: service_healthy
+      ideation:
+        condition: service_healthy
+      critic:
+        condition: service_healthy
+      agentops:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  gateway:
+    image: ghcr.io/greenlight/m-gateway:v1.0.0
+    build:
+      context: .
+      dockerfile: backend/gateway/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      <<: *common-env
+      SERVICE_NAME: m1-gateway
+    depends_on:
+      redis:
+        condition: service_healthy
+      profile:
+        condition: service_healthy
+      orchestrator:
+        condition: service_healthy
+      agentops:
+        condition: service_healthy
+    healthcheck: *py-healthcheck
+
+  frontend:
+    image: ghcr.io/greenlight/frontend:v1.0.0
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:8080"
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:8000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  scheduler:
+    image: ghcr.io/greenlight/m-data:v1.0.0
+    pull_policy: never
+    command: ["python", "-m", "backend.agentops.scheduler_cli"]
+    environment:
+      <<: *common-env
+      SERVICE_NAME: scheduler-worker
+    depends_on:
+      rag:
+        condition: service_healthy
+      analyst:
+        condition: service_healthy
+      agentops:
+        condition: service_healthy
+      scouts:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  traces_data:

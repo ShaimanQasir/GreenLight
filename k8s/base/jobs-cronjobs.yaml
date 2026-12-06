@@ -1,0 +1,424 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: m6i-seed-corpus
+  namespace: idea-validator
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: m6i-seed-corpus
+        tier: backend
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: seed
+          image: ghcr.io/greenlight/m-data:v1.0.0
+          imagePullPolicy: IfNotPresent
+          command:
+            [
+              "sh",
+              "-c",
+              "until python -c \"import urllib.request; assert urllib.request.urlopen('http://profile:8000/ready', timeout=3).status == 200\"; do sleep 2; done && python -m backend.rag.ingest_cli --mode seed --count 1500",
+            ]
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: greenlight-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m4-scout-hn
+  namespace: idea-validator
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m4-scout-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-hn
+              image: ghcr.io/greenlight/m-scouts:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "backend.scouts.cli", "--source", "hn", "--limit", "25"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+                - secretRef:
+                    name: greenlight-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m4-scout-github
+  namespace: idea-validator
+spec:
+  schedule: "15 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m4-scout-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-github
+              image: ghcr.io/greenlight/m-scouts:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "backend.scouts.cli", "--source", "github", "--limit", "25"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+                - secretRef:
+                    name: greenlight-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m4-scout-reddit
+  namespace: idea-validator
+spec:
+  schedule: "30 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m4-scout-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-reddit
+              image: ghcr.io/greenlight/m-scouts:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "backend.scouts.cli", "--source", "reddit", "--limit", "25"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m4-scout-yc
+  namespace: idea-validator
+spec:
+  schedule: "35 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m4-scout-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-yc
+              image: ghcr.io/greenlight/m-scouts:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "backend.scouts.cli", "--source", "yc", "--limit", "25"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+                - secretRef:
+                    name: greenlight-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m4-scout-producthunt
+  namespace: idea-validator
+spec:
+  schedule: "40 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m4-scout-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-producthunt
+              image: ghcr.io/greenlight/m-scouts:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "backend.scouts.cli", "--source", "producthunt", "--limit", "25"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+                - secretRef:
+                    name: greenlight-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m6i-ingest-hourly
+  namespace: idea-validator
+spec:
+  schedule: "45 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m6i-ingest-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: ingest
+              image: ghcr.io/greenlight/m-data:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "backend.rag.ingest_cli", "--mode", "live", "--count", "100"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+                - secretRef:
+                    name: greenlight-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: 400m
+                  memory: 512Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m13-eval-nightly
+  namespace: idea-validator
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m13-eval-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: eval
+              image: ghcr.io/greenlight/m-data:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - python
+                - -c
+                - "import json, httpx; r=httpx.post('http://agentops:8000/eval/run', timeout=120); data=r.json()['data']; print(json.dumps(data)); assert data['accuracy'] >= 0.80 and data['passed_baseline'] is True"
+              envFrom:
+                - configMapRef:
+                    name: app-config
+                - secretRef:
+                    name: greenlight-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m6-ragops-eval-daily
+  namespace: idea-validator
+spec:
+  schedule: "15 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m6-ragops-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: ragops-eval
+              image: ghcr.io/greenlight/m-data:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - python
+                - -c
+                - "import json, httpx; r=httpx.post('http://rag:8000/ragops/eval', json={'top_k': 5}, timeout=120); data=r.json()['data']; print(json.dumps(data)); assert data['passed_gate'] is True"
+              envFrom:
+                - configMapRef:
+                    name: app-config
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: m7-analyst-and-drift
+  namespace: idea-validator
+spec:
+  schedule: "55 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: m7-drift-cron
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: refresh-and-drift
+              image: ghcr.io/greenlight/m-data:v1.0.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - python
+                - -c
+                - "import httpx; httpx.post('http://analyst:8000/refresh', timeout=120).raise_for_status(); httpx.post('http://agentops:8000/drift/compute', timeout=120).raise_for_status()"
+              envFrom:
+                - configMapRef:
+                    name: app-config
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi

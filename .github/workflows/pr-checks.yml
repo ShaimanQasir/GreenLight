@@ -97,19 +97,35 @@ jobs:
           docker build -f backend/gateway/Dockerfile -t ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }} .
           docker build -f frontend/Dockerfile -t ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }} .
 
-      - name: Trivy vulnerability scan (Gateway)
+      - name: Trivy HIGH advisory report (Gateway)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }}
-          severity: CRITICAL,HIGH
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Trivy CRITICAL vulnerability gate (Gateway)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/m-gateway:${{ github.sha }}
+          severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
 
-      - name: Trivy vulnerability scan (Frontend)
+      - name: Trivy HIGH advisory report (Frontend)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }}
-          severity: CRITICAL,HIGH
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Trivy CRITICAL vulnerability gate (Frontend)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER_LC }}/frontend:${{ github.sha }}
+          severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
 

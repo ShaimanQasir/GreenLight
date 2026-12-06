@@ -1,6 +1,6 @@
 # AI Usage Log, Work Division & Engineering Verification
 
-This document records AI tool assistance, engineering verification checkpoints, and the 2-member work division across Greenlight (`M1`–`M14`), aligned with the actual Git branches and GitHub Pull Requests (`PR #1`–`#14`) merged through `dev` into `main`.
+This document tracks AI tool usage, verification checkpoints, and the 2-member work division across Greenlight (`M1`–`M14`), aligned with the actual Git branches, Pull Requests (`PR #1`–`#16`), and GitHub Actions / Jenkins CI runs merged through `dev` into `main`.
 
 ## Module Ownership & Honest Work Division (Equal 6 / 6 Slice Split)
 
@@ -18,7 +18,8 @@ This document records AI tool assistance, engineering verification checkpoints, 
 | `feat/ui-obsidian-frontend` (`PR #10`) | Cosmic Obsidian React 19 UI (`/dashboard`, `/validate`, `/discover`, `/ops`, `/compare`, `/profile`) | **Member 1** (`Shaiman Qasir`, `24I-3074`) | `13` commits · Reviewed by `@i243108-boop` | `npm run lint && npm run test && npm run build` |
 | `ci/m14-docker-ci-k8s` (`PR #11`) | `M14` 8-service Compose stack, GitHub Actions CI/Trivy/GHCR, Jenkinsfile & K8s Calico NetPol | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `7` commits · Reviewed by `@ShaimanQasir` | `kubeconform` (`60/60`), Minikube Calico pods/NetPol, GHA CI |
 | `docs/architecture-decisions-and-logs` (`PR #12`) | Reference specs (`Project.pdf`, `Project_Guide.pdf`), `DDR-01`–`05` & AI/contribution log | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `3` commits · Merged via `PR #12` & `PR #13` into `main` | Markdown link & content verification |
-| `dev` integration (`PR #13`, `PR #14`) | Full `M1`–`M14` release integration, non-mock GGUF + M5 LLM relay, dual K8s verification | **Team Release** (`Shaiman Qasir` & `Sohaib Akhlaq`) | Merged `dev -> main` (`5fa4f96`, `a22f81a`) | All GHA CI checks + live Minikube & Docker Desktop K8s E2E |
+| `dev` integration (`PR #13`–`#15`) | Full `M1`–`M14` release integration, non-mock GGUF + M5 LLM relay, dual K8s verification & log sync | **Team Release** (`Shaiman Qasir` & `Sohaib Akhlaq`) | Merged `dev -> main` (`5fa4f96`, `a22f81a`) & `PR #15` (`dev`) | All GHA CI checks + live Minikube & Docker Desktop K8s E2E |
+| `ci/jenkins-safe-secrets-and-sync` (`PR #16`) | `M14` Jenkins secret preservation + intentional conflict resolution + `main` protection | **Member 1** (`Shaiman Qasir`, `24I-3074`) | Resolved `CONFLICT (content)` against `dev` (`PR #15`) | `Jenkinsfile` green/failing runs + GHA CI |
 
 ---
 
@@ -32,6 +33,7 @@ This document records AI tool assistance, engineering verification checkpoints, 
 | 2026-12-04 | Coding Assistant | `M10t` 6-epoch QLoRA (`Qwen2.5-1.5B-Instruct`), `1,080/216/216` dataset builder, `Q4_K_M` GGUF export, §10 threshold tuning (`36` cases), and fault fixtures | Ran Colab T4 training (`MAE 2.8935 -> 0.0185`, `99.1%` exact accuracy), checked `test_0027_demand_pain` failure case, verified `0` False-GO in `tune_thresholds.py`, and replayed all 4 fault fixtures. | Guarantee format reliability, split hygiene, and safe threshold calibration. |
 | 2026-12-05 | Coding Assistant | Live Deep Search (`M4`) evidence panel in `NODE 05` + `EvidencePoolPanel` and What-If / Challenge ordering polish | Rebuilt `orchestrator` and `frontend` Docker images and verified `18` Vitest tests + orchestrator `pytest` & `ruff`. | Surface cited evidence transparently during live runs. |
 | 2026-12-06 | Coding Assistant | 3-way hosted benchmark (`gemini-3.5-flash-lite`), Minikube Calico `NetworkPolicy` fix (`allow-backend-mesh`), GHA Trivy/GHCR case fix, frontend Alpine CVE patch, and DDR-04/05 | Completed all `216` hosted prompts (`61.1%` exact acc), fixed GHA CI (`trivy-action@v0.36.0`, lowercase `OWNER_LC`, `apk upgrade --no-cache` -> green CI run), and verified live Minikube Calico pods & NetPol isolation. | Pass strict `CRITICAL` Trivy CI security gates and zero-trust cluster isolation. |
+| 2026-12-06 | Coding Assistant | Non-mock GGUF + M5 `/llm-relay` Kubernetes rollout (`PR #14`), `Jenkinsfile` live-secret preservation, and local Jenkins + registry setup | Verified non-mock GGUF + Gemini flows on both Minikube and Docker Desktop K8s (`PR #14`) and hardened `Jenkinsfile` to preserve `greenlight-secrets` on `kubectl apply`. | Keep cluster API keys intact across automated Jenkins CD deploys. |
 
 ---
 

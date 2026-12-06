@@ -75,8 +75,30 @@ pipeline {
 
     stage('Deploy to Kubernetes') {
       steps {
+        sh '''
+          if kubectl -n "$NS" get secret greenlight-secrets >/dev/null 2>&1; then
+            echo "Preserving existing live Secret/greenlight-secrets during apply..."
+            python3 - <<'PY' | kubectl apply -f -
+import subprocess
+rendered = subprocess.check_output(["kubectl", "kustomize", "k8s/base"], text=True)
+docs, buf = [], []
+for line in rendered.splitlines():
+    if line.strip() == "---":
+        if buf:
+            docs.append(buf)
+            buf = []
+    else:
+        buf.append(line)
+if buf:
+    docs.append(buf)
+kept = [d for d in docs if not ("kind: Secret" in d and "  name: greenlight-secrets" in d)]
+print((chr(10) + "---" + chr(10)).join(chr(10).join(d) for d in kept))
+PY
+          else
+            kubectl apply -k k8s/base
+          fi
+        '''
         sh """
-          kubectl apply -k k8s/base
           kubectl -n ${NS} set image deployment/m1-gateway m1-gateway=${REGISTRY}/m-gateway:${TAG}
           kubectl -n ${NS} set image deployment/m2-profile alembic-migrate=${REGISTRY}/m-data:${TAG} m2-profile=${REGISTRY}/m-data:${TAG}
           kubectl -n ${NS} set image deployment/m6-rag m6-rag=${REGISTRY}/m-data:${TAG}

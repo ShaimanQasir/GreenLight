@@ -1,0 +1,31 @@
+dimension: competition
+version: "competition@v1"
+scale: [0, 5] # higher is better (fewer / weaker direct competitors)
+anchors:
+  5: "Blue-ocean segment with zero direct active incumbents targeting this user workflow."
+  4: "Only 1–2 indirect or poorly maintained tools exist; clear room to enter."
+  3: "A few established tools exist, but clear underserved sub-segments remain open."
+  2: "Crowded category with multiple funded/popular incumbents holding core distribution."
+  1: "Heavily saturated space with dominant free incumbents and high switching friction."
+  0: "Exact feature-for-feature clone of dominant free or VC-backed incumbents."
+features: [competitor_count, saturated_niche_flag, funded_competitor_count]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - score: 5
+    input: "IDEA: Local RAG grader for Urdu handwritten assignments. EVIDENCE: [card_c5#c0] No existing tool in KB."
+    expected: { score: 5.0, confidence: 0.85, evidence_ids: ["card_c5#c0"], reason: "No direct competitor addresses Urdu script grading." }
+  - score: 4
+    input: "IDEA: K8s NetworkPolicy visualizer for kind. EVIDENCE: [card_c4#c0] Cilium Hubble exists for prod, not lightweight kind."
+    expected: { score: 4.0, confidence: 0.8, evidence_ids: ["card_c4#c0"], reason: "Only heavy enterprise indirect alternatives." }
+  - score: 3
+    input: "IDEA: Narrowed PR reviewer for Pytest fixtures. EVIDENCE: [card_c3#c0] General AI reviewers exist."
+    expected: { score: 3.0, confidence: 0.75, evidence_ids: ["card_c3#c0"], reason: "Room exists in pytest-specific niche." }
+  - score: 2
+    input: "IDEA: General AI code reviewer. EVIDENCE: [card_c2#c0] CodeRabbit, Greptile, GitHub Copilot."
+    expected: { score: 2.0, confidence: 0.85, evidence_ids: ["card_c2#c0"], reason: "Crowded category with strong funded players." }
+  - score: 1
+    input: "IDEA: Generic AI PDF chat wrapper. EVIDENCE: [card_c1#c0] 40+ clones on Product Hunt."
+    expected: { score: 1.0, confidence: 0.9, evidence_ids: ["card_c1#c0"], reason: "Saturated wrapper market." }
+  - score: 0
+    input: "IDEA: Exact clone of Todoist for web. EVIDENCE: [card_c0#c0] Identical product."
+    expected: { score: 0.0, confidence: 0.95, evidence_ids: ["card_c0#c0"], reason: "Direct clone of dominant product." }

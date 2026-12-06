@@ -1,0 +1,31 @@
+dimension: feasibility
+version: "feasibility@v1"
+scale: [0, 5]
+anchors:
+  5: "Fits comfortably within <=70% of builder's available hours, matches existing skills, and runs on builder's compute tier."
+  4: "Fits builder's hours and compute with minor learning curve (1–2 new libraries)."
+  3: "Tight fit (85–100% of available hours); achievable if scope stays disciplined."
+  2: "Exceeds hours slightly or requires paid GPU/infra not available in builder's compute tier."
+  1: "Requires skills or heavy multi-month distributed systems far beyond builder's timeline."
+  0: "Technically or resource-wise impossible within builder's stated hours, team, and compute."
+features: [estimated_hours, student_available_hours, skill_overlap_ratio, compute_match]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - score: 5
+    input: "PROFILE: Python+React, 120h, laptop. IDEA: FastAPI+React SQL helper (est 75h). EVIDENCE: [card_f5#c0]"
+    expected: { score: 5.0, confidence: 0.9, evidence_ids: ["card_f5#c0"], reason: "75h fits 120h with 37% buffer and exact skill match." }
+  - score: 4
+    input: "PROFILE: Python, 100h, laptop. IDEA: CLI + small React dashboard (est 80h). EVIDENCE: [card_f4#c0]"
+    expected: { score: 4.0, confidence: 0.85, evidence_ids: ["card_f4#c0"], reason: "Fits budget; minor React learning needed." }
+  - score: 3
+    input: "PROFILE: 90h, solo. IDEA: RAG chatbot with Docker (est 85h). EVIDENCE: [card_f3#c0]"
+    expected: { score: 3.0, confidence: 0.75, evidence_ids: ["card_f3#c0"], reason: "Tight 94% utilization of hours." }
+  - score: 2
+    input: "PROFILE: 60h, laptop. IDEA: Multi-tenant Kubernetes billing SaaS (est 110h). EVIDENCE: [card_f2#c0]"
+    expected: { score: 2.0, confidence: 0.85, evidence_ids: ["card_f2#c0"], reason: "Exceeds 60h budget significantly." }
+  - score: 1
+    input: "PROFILE: 40h, laptop. IDEA: Custom 70B LLM pretraining from scratch. EVIDENCE: [card_f1#c0]"
+    expected: { score: 1.0, confidence: 0.95, evidence_ids: ["card_f1#c0"], reason: "Compute and time impossible on laptop." }
+  - score: 0
+    input: "PROFILE: 20h, no ML skills. IDEA: Full autonomous self-driving OS. EVIDENCE: [card_f0#c0]"
+    expected: { score: 0.0, confidence: 0.95, evidence_ids: ["card_f0#c0"], reason: "Completely infeasible." }

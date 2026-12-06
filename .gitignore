@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+kubeconfig*
+
+# Model weights & local data volumes
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.zip
+/models/
+/data/
+jobs/finetune/artifacts/checkpoints/
+jobs/finetune/artifacts/merged_fp16/
+jobs/finetune/artifacts/qlora_adapter/
+jobs/finetune/artifacts/hosted_*_cache.jsonl
+traces/*.jsonl
+!eval/**/*.jsonl
+
+# OS / IDE / Local scripts & planning notes
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+/scripts/
+/implementation_plan.md
+/frontend_guide.md

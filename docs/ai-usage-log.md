@@ -1,6 +1,6 @@
 # AI Usage Log, Work Division & Engineering Verification
 
-This document records AI tool assistance, engineering verification checkpoints, and the 2-member work division across Greenlight (`M1`–`M14`), aligned with the actual Git branches and GitHub Pull Requests (`PR #1`–`#12`) merged into `dev`.
+This document records AI tool assistance, engineering verification checkpoints, and the 2-member work division across Greenlight (`M1`–`M14`), aligned with the actual Git branches and GitHub Pull Requests (`PR #1`–`#14`) merged through `dev` into `main`.
 
 ## Module Ownership & Honest Work Division (Equal 6 / 6 Slice Split)
 
@@ -17,7 +17,8 @@ This document records AI tool assistance, engineering verification checkpoints, 
 | `feat/m10t-qlora-finetuning` (`PR #9`) | `M10t` Leak-free `1,080/216/216` dataset, 6-epoch QLoRA -> `Q4_K_M` GGUF & 216-item 3-way benchmark | **Member 1** (`Shaiman Qasir`, `24I-3074`) | `8` commits · Reviewed by `@i243108-boop` | `pytest jobs/finetune/tests -v`, `eval_before_after.md` |
 | `feat/ui-obsidian-frontend` (`PR #10`) | Cosmic Obsidian React 19 UI (`/dashboard`, `/validate`, `/discover`, `/ops`, `/compare`, `/profile`) | **Member 1** (`Shaiman Qasir`, `24I-3074`) | `13` commits · Reviewed by `@i243108-boop` | `npm run lint && npm run test && npm run build` |
 | `ci/m14-docker-ci-k8s` (`PR #11`) | `M14` 8-service Compose stack, GitHub Actions CI/Trivy/GHCR, Jenkinsfile & K8s Calico NetPol | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `7` commits · Reviewed by `@ShaimanQasir` | `kubeconform` (`60/60`), Minikube Calico pods/NetPol, GHA CI |
-| `docs/architecture-decisions-and-logs` (`PR #12`) | Reference specs (`Project.pdf`, `Project_Guide.pdf`), `DDR-01`–`05` & AI/contribution log | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `3` commits *(final `dev -> main` review pending)* | Markdown link & content verification |
+| `docs/architecture-decisions-and-logs` (`PR #12`) | Reference specs (`Project.pdf`, `Project_Guide.pdf`), `DDR-01`–`05` & AI/contribution log | **Member 2** (`Sohaib Akhlaq`, `24I-3108`) | `3` commits · Merged via `PR #12` & `PR #13` into `main` | Markdown link & content verification |
+| `dev` integration (`PR #13`, `PR #14`) | Full `M1`–`M14` release integration, non-mock GGUF + M5 LLM relay, dual K8s verification | **Team Release** (`Shaiman Qasir` & `Sohaib Akhlaq`) | Merged `dev -> main` (`5fa4f96`, `a22f81a`) | All GHA CI checks + live Minikube & Docker Desktop K8s E2E |
 
 ---
 
